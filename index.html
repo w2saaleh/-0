@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>اختبار</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .hidden { display: none; }
+        #startScreen, #testScreen, #resultScreen { max-width: 600px; margin: auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        button { padding: 10px 20px; margin: 10px 0; cursor: pointer; }
+        #score { font-weight: bold; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div id="startScreen">
+    <h1>مرحبا بك في الاختبار</h1>
+    <label>الاسم: <input type="text" id="userName"></label><br><br>
+    <label>القسم: <input type="text" id="userSection"></label><br><br>
+    <button onclick="startTest()">ابدأ الاختبار</button>
+</div>
+
+<div id="testScreen" class="hidden">
+    <h2>الاختبار جاري...</h2>
+    <p>هنا ستظهر الأسئلة لاحقًا.</p>
+    <button onclick="endTest()">إنهاء الاختبار</button>
+</div>
+
+<div id="resultScreen" class="hidden">
+    <h2>نتيجة الاختبار</h2>
+    <p>الاسم: <span id="resultName"></span></p>
+    <p>القسم: <span id="resultSection"></span></p>
+    <p>الدرجة: <span id="score"></span></p>
+    <p id="scoreText"></p>
+    <button onclick="restartTest()">إعادة الاختبار</button>
+</div>
+
+<script>
+    let timer;
+    let currentQuestion = 0;
+    let score = 0;
+    let questions = [1,2,3,4,5]; // مثال، حط أسئلتك هنا
+    let userAnswers = new Array(questions.length).fill(null);
+
+    const startScreen = document.getElementById('startScreen');
+    const testScreen = document.getElementById('testScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const resultNameElement = document.getElementById('resultName');
+    const resultSectionElement = document.getElementById('resultSection');
+    const scoreElement = document.getElementById('score');
+    const scoreTextElement = document.getElementById('scoreText');
+
+    function startTest() {
+        const userName = document.getElementById('userName').value || 'مستخدم';
+        const userSection = document.getElementById('userSection').value || 'غير محدد';
+        localStorage.setItem('userName', userName);
+        localStorage.setItem('userSection', userSection);
+        startScreen.classList.add('hidden');
+        testScreen.classList.remove('hidden');
+
+        // مثال على المؤقت
+        let timeLeft = 50 * 60;
+        timer = setInterval(() => {
+            timeLeft--;
+            if(timeLeft <= 0) {
+                endTest();
+            }
+        }, 1000);
+    }
+
+    function endTest() {
+        clearInterval(timer);
+        testScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        const userName = localStorage.getItem('userName') || 'مستخدم';
+        const userSection = localStorage.getItem('userSection') || 'غير محدد';
+        const finalScore = Math.round((score / questions.length) * 100);
+
+        resultNameElement.textContent = userName;
+        resultSectionElement.textContent = userSection;
+        scoreElement.textContent = ${finalScore}%;
+        scoreTextElement.textContent =
+            finalScore >= 50
+                ? 🎉 تهانينا ${userName}! لقد اجتزت الاختبار بنسبة ${finalScore}%.
+                : 😔 للأسف ${userName}، لم تجتز الاختبار. درجتك ${finalScore}%. حاول مرة أخرى.;
+    }
+
+    function restartTest() {
+        clearInterval(timer);
+        currentQuestion = 0;
+        score = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        resultScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
